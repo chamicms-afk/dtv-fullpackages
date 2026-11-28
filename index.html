@@ -82,10 +82,6 @@
       pointer-events: none;
     }
 
-    .tv-logo-frame {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px rgba(0, 0, 0, 0.45);
-    }
-
     .brand-header-logo-wrap {
       width: 76px;
       height: 76px;
@@ -106,6 +102,22 @@
       .brand-header-logo-wrap {
         width: 88px;
         height: 88px;
+      }
+    }
+
+    /* Compact 2-column channel cards on mobile with Ch. No + Name together */
+    .channel-card {
+      min-width: 0;
+    }
+    @media (max-width: 639px) {
+      .channel-card {
+        padding: 0.42rem 0.5rem !important;
+        gap: 0.35rem !important;
+        border-radius: 0.65rem !important;
+      }
+      .channel-title-text {
+        font-size: 0.68rem !important;
+        line-height: 1.15 !important;
       }
     }
 
@@ -512,7 +524,7 @@
       </section>
 
       <!-- 4. INTERACTIVE SEARCH & CATEGORY FILTER PILLS -->
-      <section id="filterBarSection" class="interactive-controls bg-slate-900/70 border-b border-slate-800 px-4 py-4 sm:px-8">
+      <section id="filterBarSection" class="interactive-controls bg-slate-900/70 border-b border-slate-800 px-3 py-4 sm:px-8">
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-3.5">
           <div class="relative flex-1 max-w-md">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -549,7 +561,7 @@
         <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </section>
 
-      <!-- 5. CHANNEL GRID SHOWCASE (Collapsed by default until user clicks All Channels / a category / searches) -->
+      <!-- 5. CHANNEL GRID SHOWCASE -->
       <section id="channelsPromptState" class="p-6 sm:p-10 text-center">
         <div class="max-w-md mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/90 p-6">
           <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center mx-auto mb-3">
@@ -570,7 +582,7 @@
         </div>
       </section>
 
-      <section id="channelsContainer" class="hidden p-4 sm:p-8 space-y-6"></section>
+      <section id="channelsContainer" class="hidden p-2.5 sm:p-8 space-y-4 sm:space-y-6"></section>
 
       <!-- 6. ALL 3 PACKAGES COMPARISON VIEW -->
       <section id="comparisonContainer" class="hidden p-4 sm:p-8">
@@ -662,8 +674,6 @@
           Show All Channels
         </button>
       </div>
-
-      <input id="logoUploadInput" type="file" accept="image/*" class="hidden" onchange="handleLogoFileSelected(event)" />
 
       <!-- 7. SHOP CONTACT FOOTER -->
       <footer class="bg-gradient-to-r from-slate-950 via-[#150A13] to-slate-950 border-t border-amber-500/25 px-5 py-6 sm:px-8">
@@ -800,6 +810,10 @@
           img.classList.remove('hidden');
           if (placeholder) placeholder.classList.add('hidden');
         };
+        img.onerror = () => {
+          img.classList.add('hidden');
+          if (placeholder) placeholder.classList.remove('hidden');
+        };
       }
       modal.classList.remove('modal-hidden');
       document.body.classList.add('overflow-hidden');
@@ -881,13 +895,16 @@
       }
       if (image && item.imageUrl) {
         image.src = item.imageUrl;
-        image.classList.remove("hidden");
-        if (placeholder) placeholder.classList.add("hidden");
+        image.onload = () => {
+          image.classList.remove("hidden");
+          if (placeholder) placeholder.classList.add("hidden");
+        };
+        image.onerror = () => {
+          image.classList.add("hidden");
+          if (placeholder) placeholder.classList.remove("hidden");
+        };
       }
     }
-
-    // Add Google Drive links ('https://lh3.googleusercontent.com/d/FILE_ID') or local paths ('logos/name.png') here.
-    const dialogPrepaidLogoUrls = {};
 
     const packageMeta = {
       '798': { name: 'Super Entry', price: '798', count: 81 },
@@ -904,27 +921,27 @@
         accent: 'from-rose-500 to-amber-500',
         badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
         channels: [
-          { chNo: 1, name: 'Channel Eye', code: 'EYE', bg: 'from-cyan-600 to-slate-800' },
-          { chNo: 2, name: 'Rupavahini', code: 'RUP', bg: 'from-red-700 to-rose-950' },
-          { chNo: 3, name: 'Nethra', code: 'NET', bg: 'from-amber-600 to-red-700' },
-          { chNo: 4, name: 'ITN', code: 'ITN', bg: 'from-red-600 to-amber-700' },
-          { chNo: 5, name: 'Vasantham TV', code: 'VAS', bg: 'from-pink-600 to-rose-800' },
-          { chNo: 6, name: 'TV Derana', code: 'DER', bg: 'from-rose-600 to-slate-900' },
-          { chNo: 7, name: 'Swarnavahini', code: 'SWN', bg: 'from-amber-500 to-yellow-700', darkText: true },
-          { chNo: 8, name: 'Sirasa TV', code: 'SIR', bg: 'from-red-600 to-red-800' },
-          { chNo: 9, name: 'Shakthi TV', code: 'SHK', bg: 'from-yellow-500 to-amber-700', darkText: true },
-          { chNo: 10, name: 'TV1', code: 'TV1', bg: 'from-fuchsia-600 to-purple-800' },
-          { chNo: 11, name: 'Hiru TV', code: 'HIRU', bg: 'from-amber-400 to-orange-600', darkText: true },
-          { chNo: 12, name: 'ART Television', code: 'ART', bg: 'from-red-700 to-slate-900' },
-          { chNo: 13, name: 'AdaDerana 24X7', code: '24X7', bg: 'from-red-600 to-rose-900' },
-          { chNo: 14, name: 'Siyatha TV', code: 'SIY', bg: 'from-indigo-600 to-blue-900' },
-          { chNo: 16, name: 'Shardha TV', code: 'SHR', bg: 'from-emerald-600 to-teal-800' },
-          { chNo: 17, name: 'TV Didula', code: 'DID', bg: 'from-blue-500 to-cyan-700' },
-          { chNo: 18, name: 'Ridee TV', code: 'RID', bg: 'from-slate-500 to-slate-800' },
-          { chNo: 19, name: 'Citi Hitz', code: 'CH', bg: 'from-sky-600 to-blue-800' },
-          { chNo: 20, name: 'TV Supreme', code: 'SUP', bg: 'from-purple-600 to-indigo-800' },
-          { chNo: 21, name: 'Rangiri Sri Lanka', code: 'RSL', bg: 'from-amber-500 to-orange-700' },
-          { chNo: 22, name: 'Hi TV', code: 'Hi', bg: 'from-rose-600 to-red-800' }
+          { chNo: 1, name: 'Channel Eye', code: 'EYE' },
+          { chNo: 2, name: 'Rupavahini', code: 'RUP' },
+          { chNo: 3, name: 'Nethra', code: 'NET' },
+          { chNo: 4, name: 'ITN', code: 'ITN' },
+          { chNo: 5, name: 'Vasantham TV', code: 'VAS' },
+          { chNo: 6, name: 'TV Derana', code: 'DER' },
+          { chNo: 7, name: 'Swarnavahini', code: 'SWN' },
+          { chNo: 8, name: 'Sirasa TV', code: 'SIR' },
+          { chNo: 9, name: 'Shakthi TV', code: 'SHK' },
+          { chNo: 10, name: 'TV1', code: 'TV1' },
+          { chNo: 11, name: 'Hiru TV', code: 'HIRU' },
+          { chNo: 12, name: 'ART Television', code: 'ART' },
+          { chNo: 13, name: 'AdaDerana 24X7', code: '24X7' },
+          { chNo: 14, name: 'Siyatha TV', code: 'SIY' },
+          { chNo: 16, name: 'Shardha TV', code: 'SHR' },
+          { chNo: 17, name: 'TV Didula', code: 'DID' },
+          { chNo: 18, name: 'Ridee TV', code: 'RID' },
+          { chNo: 19, name: 'Citi Hitz', code: 'CH' },
+          { chNo: 20, name: 'TV Supreme', code: 'SUP' },
+          { chNo: 21, name: 'Rangiri Sri Lanka', code: 'RSL' },
+          { chNo: 22, name: 'Hi TV', code: 'Hi' }
         ]
       },
       {
@@ -934,13 +951,13 @@
         accent: 'from-amber-400 to-yellow-600',
         badgeBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
         channels: [
-          { chNo: 23, name: 'Pragna TV', code: 'PRG', bg: 'from-amber-400 to-emerald-700' },
-          { chNo: 24, name: 'Damsathara TV', code: 'DAM', bg: 'from-yellow-500 to-amber-700', darkText: true },
-          { chNo: 25, name: 'Jaya TV', code: 'JAYA', bg: 'from-red-600 to-amber-700' },
-          { chNo: 26, name: 'Buddhist TV', code: 'BTV', bg: 'from-amber-500 to-yellow-700', darkText: true },
-          { chNo: 27, name: 'Shraddha TV', code: 'SHD', bg: 'from-rose-400 to-amber-600' },
-          { chNo: 28, name: 'God TV / Swarga TV', code: 'GOD', bg: 'from-amber-500 to-orange-700' },
-          { chNo: 29, name: 'EWTN / Verbum', code: 'EWTN', bg: 'from-sky-700 to-slate-900' }
+          { chNo: 23, name: 'Pragna TV', code: 'PRG' },
+          { chNo: 24, name: 'Damsathara TV', code: 'DAM' },
+          { chNo: 25, name: 'Jaya TV', code: 'JAYA' },
+          { chNo: 26, name: 'Buddhist TV', code: 'BTV' },
+          { chNo: 27, name: 'Shraddha TV', code: 'SHD' },
+          { chNo: 28, name: 'God TV / Swarga TV', code: 'GOD' },
+          { chNo: 29, name: 'EWTN / Verbum', code: 'EWTN' }
         ]
       },
       {
@@ -950,15 +967,15 @@
         accent: 'from-red-500 to-blue-600',
         badgeBg: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
         channels: [
-          { chNo: 33, name: 'Al Jazeera', code: 'AJE', bg: 'from-amber-500 to-yellow-700', darkText: true },
-          { chNo: 34, name: 'ABC Australia', code: 'ABC', bg: 'from-slate-700 to-slate-950' },
-          { chNo: 35, name: 'BBC World', code: 'BBC', bg: 'from-red-700 to-rose-950' },
-          { chNo: 36, name: 'CGTN', code: 'CGTN', bg: 'from-blue-700 to-indigo-950' },
-          { chNo: 37, name: 'CNN', code: 'CNN', bg: 'from-red-600 to-red-800' },
-          { chNo: 38, name: 'NDTV', code: 'NDTV', bg: 'from-slate-700 to-red-800' },
-          { chNo: 39, name: 'France 24', code: 'F24', bg: 'from-blue-600 to-sky-800' },
-          { chNo: 40, name: 'EuroNews', code: 'EUR', bg: 'from-sky-600 to-blue-900' },
-          { chNo: 41, name: 'Jaya Plus', code: 'J+', bg: 'from-amber-500 to-red-700' }
+          { chNo: 30, name: 'Al Jazeera', code: 'AJE' },
+          { chNo: 31, name: 'ABC Australia', code: 'ABC' },
+          { chNo: 32, name: 'BBC World', code: 'BBC' },
+          { chNo: 33, name: 'CGTN', code: 'CGTN' },
+          { chNo: 34, name: 'CNN', code: 'CNN' },
+          { chNo: 35, name: 'NDTV', code: 'NDTV' },
+          { chNo: 36, name: 'France 24', code: 'F24' },
+          { chNo: 37, name: 'EuroNews', code: 'EUR' },
+          { chNo: 38, name: 'Jaya Plus', code: 'J+' }
         ]
       },
       {
@@ -968,16 +985,16 @@
         accent: 'from-teal-400 to-emerald-600',
         badgeBg: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
         channels: [
-          { chNo: 42, name: 'BBC Earth', code: 'EARTH', bg: 'from-emerald-600 to-cyan-800' },
-          { chNo: 43, name: 'NGC Wild', code: 'WILD', bg: 'from-amber-400 to-lime-600', darkText: true },
-          { chNo: 44, name: 'Animal Planet', code: 'AP', bg: 'from-emerald-500 to-teal-800' },
-          { chNo: 45, name: 'Discovery', code: 'DISC', bg: 'from-blue-600 to-slate-900' },
-          { chNo: 46, name: 'Discovery Science', code: 'SCI', bg: 'from-slate-700 to-sky-900' },
-          { chNo: 47, name: 'TLC', code: 'TLC', bg: 'from-rose-600 to-red-800' },
-          { chNo: 48, name: 'Nat Geo', code: 'NGC', bg: 'from-yellow-400 to-amber-500', darkText: true },
-          { chNo: 49, name: 'History TV 18', code: 'HIST', bg: 'from-amber-500 to-red-700' },
-          { chNo: 50, name: 'HGTV', code: 'HGTV', bg: 'from-teal-600 to-slate-900' },
-          { chNo: 51, name: 'Food Network', code: 'FOOD', bg: 'from-red-600 to-rose-700' }
+          { chNo: 42, name: 'BBC Earth', code: 'EARTH' },
+          { chNo: 43, name: 'NGC Wild', code: 'WILD' },
+          { chNo: 44, name: 'Animal Planet', code: 'AP' },
+          { chNo: 45, name: 'Discovery', code: 'DISC' },
+          { chNo: 46, name: 'Discovery Science', code: 'SCI' },
+          { chNo: 47, name: 'TLC', code: 'TLC' },
+          { chNo: 48, name: 'Nat Geo', code: 'NGC' },
+          { chNo: 49, name: 'History TV 18', code: 'HIST' },
+          { chNo: 50, name: 'HGTV', code: 'HGTV' },
+          { chNo: 51, name: 'Food Network', code: 'FOOD' }
         ]
       },
       {
@@ -987,11 +1004,11 @@
         accent: 'from-rose-600 to-red-800',
         badgeBg: 'bg-red-500/15 text-red-300 border-red-500/30',
         channels: [
-          { chNo: 55, name: 'Nenasa Sinhala O/L', code: 'NS O/L', bg: 'from-rose-800 to-black' },
-          { chNo: 56, name: 'Nenasa Tamil O/L', code: 'NT O/L', bg: 'from-amber-700 to-red-950' },
-          { chNo: 57, name: 'Nenasa Sinhala Grade 1–5', code: 'NS 1-5', bg: 'from-rose-600 to-red-900' },
-          { chNo: 58, name: 'Nenasa Tamil Grade 6–9', code: 'NT 6-9', bg: 'from-red-700 to-slate-900' },
-          { chNo: 59, name: 'Nenasa Sinhala Grade 6–9', code: 'NS 6-9', bg: 'from-rose-700 to-red-950' }
+          { chNo: 55, name: 'Nenasa Sinhala O/L', code: 'NS O/L' },
+          { chNo: 56, name: 'Nenasa Tamil O/L', code: 'NT O/L' },
+          { chNo: 57, name: 'Nenasa Sinhala Grade 1–5', code: 'NS 1-5' },
+          { chNo: 58, name: 'Nenasa Tamil Grade 6–9', code: 'NT 6-9' },
+          { chNo: 59, name: 'Nenasa Sinhala Grade 6–9', code: 'NS 6-9' }
         ]
       },
       {
@@ -1001,16 +1018,16 @@
         accent: 'from-yellow-400 to-emerald-500',
         badgeBg: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30',
         channels: [
-          { chNo: 60, name: 'Da Vinci', code: 'DV', bg: 'from-red-600 to-amber-600' },
-          { chNo: 61, name: 'Cbeebies', code: 'CB', bg: 'from-lime-500 to-emerald-600', darkText: true },
-          { chNo: 62, name: 'Cartoon Network', code: 'CN', bg: 'from-slate-800 to-black' },
-          { chNo: 63, name: 'A Plus TV', code: 'A+', bg: 'from-sky-500 to-indigo-600' },
-          { chNo: 64, name: 'Nickelodeon', code: 'NCK', bg: 'from-orange-600 to-orange-800' },
-          { chNo: 65, name: 'Baby TV', code: 'BABY', bg: 'from-amber-400 to-pink-500', darkText: true },
-          { chNo: 66, name: 'Disney Jr.', code: 'DJr', bg: 'from-red-500 to-amber-500' },
-          { chNo: 67, name: 'Nick', code: 'NICK', bg: 'from-orange-500 to-amber-600' },
-          { chNo: 68, name: 'Pogo', code: 'POGO', bg: 'from-yellow-400 to-rose-500', darkText: true },
-          { chNo: 69, name: 'Nick Jr.', code: 'NJr', bg: 'from-orange-500 to-sky-500' }
+          { chNo: 60, name: 'Da Vinci', code: 'DV' },
+          { chNo: 61, name: 'Cbeebies', code: 'CB' },
+          { chNo: 62, name: 'Cartoon Network', code: 'CN' },
+          { chNo: 63, name: 'A Plus TV', code: 'A+' },
+          { chNo: 64, name: 'Nickelodeon', code: 'NCK' },
+          { chNo: 65, name: 'Baby TV', code: 'BABY' },
+          { chNo: 66, name: 'Disney Jr.', code: 'DJr' },
+          { chNo: 67, name: 'Nick', code: 'NICK' },
+          { chNo: 68, name: 'Pogo', code: 'POGO' },
+          { chNo: 69, name: 'Nick Jr.', code: 'NJr' }
         ]
       },
       {
@@ -1020,16 +1037,16 @@
         accent: 'from-emerald-500 to-cyan-500',
         badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
         channels: [
-          { chNo: 70, name: 'Sony Sports Ten 1', code: 'TEN1', bg: 'from-indigo-600 to-purple-800', tier: '998' },
-          { chNo: 73, name: 'Eurosport', code: 'EURO', bg: 'from-blue-700 to-rose-600' },
-          { chNo: 74, name: 'Star Sports 2', code: 'SS2', bg: 'from-blue-600 to-indigo-900', tier: '1498' },
-          { chNo: 78, name: 'Premier Sports', code: 'PREM', bg: 'from-emerald-500 to-teal-900', tier: '1498' },
-          { chNo: 81, name: 'Star Sports 1', code: 'SS1', bg: 'from-sky-500 to-blue-800', tier: '1498' },
-          { chNo: 117, name: 'Sony Sports 2 HD', code: 'SS2 HD', bg: 'from-purple-600 to-indigo-950', tier: '1498' },
-          { chNo: 118, name: 'Sony Sports 5 HD', code: 'SS5 HD', bg: 'from-rose-600 to-indigo-950', tier: '1498' },
-          { chNo: 119, name: 'Star Sports Select 2 HD', code: 'SEL 2', bg: 'from-teal-500 to-indigo-900', tier: '1498' },
-          { chNo: 120, name: 'Star Sports Select 1 HD', code: 'SEL 1', bg: 'from-cyan-500 to-blue-900', tier: '1498' },
-          { chNo: 121, name: 'Star Sports 1 HD', code: 'SS1 HD', bg: 'from-amber-500 to-blue-800', tier: '1498' }
+          { chNo: 70, name: 'Sony Sports Ten 1', code: 'TEN1', tier: '998' },
+          { chNo: 73, name: 'Eurosport', code: 'EURO' },
+          { chNo: 74, name: 'Star Sports 2', code: 'SS2', tier: '1498' },
+          { chNo: 78, name: 'Premier Sports', code: 'PREM', tier: '1498' },
+          { chNo: 81, name: 'Star Sports 1', code: 'SS1', tier: '1498' },
+          { chNo: 117, name: 'Sony Sports 2 HD', code: 'SS2 HD', tier: '1498' },
+          { chNo: 118, name: 'Sony Sports 5 HD', code: 'SS5 HD', tier: '1498' },
+          { chNo: 119, name: 'Star Sports Select 2 HD', code: 'SEL 2', tier: '1498' },
+          { chNo: 120, name: 'Star Sports Select 1 HD', code: 'SEL 1', tier: '1498' },
+          { chNo: 121, name: 'Star Sports 1 HD', code: 'SS1 HD', tier: '1498' }
         ]
       },
       {
@@ -1039,11 +1056,11 @@
         accent: 'from-fuchsia-500 to-cyan-500',
         badgeBg: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
         channels: [
-          { chNo: 82, name: 'Channel C', code: 'CH-C', bg: 'from-cyan-500 to-blue-700' },
-          { chNo: 83, name: 'Zing TV', code: 'ZING', bg: 'from-pink-600 to-rose-800' },
-          { chNo: 84, name: 'B4U Music', code: 'B4UM', bg: 'from-rose-600 to-indigo-800' },
-          { chNo: 85, name: 'Jaya Max', code: 'JMAX', bg: 'from-amber-500 to-orange-700' },
-          { chNo: 86, name: 'MTV 90s', code: 'MTV', bg: 'from-yellow-400 to-pink-600', darkText: true, tier: '1498' }
+          { chNo: 82, name: 'Channel C', code: 'CH-C' },
+          { chNo: 83, name: 'Zing TV', code: 'ZING' },
+          { chNo: 84, name: 'B4U Music', code: 'B4UM' },
+          { chNo: 85, name: 'Jaya Max', code: 'JMAX' },
+          { chNo: 86, name: 'MTV 90s', code: 'MTV', tier: '1498' }
         ]
       },
       {
@@ -1053,15 +1070,15 @@
         accent: 'from-sky-500 to-indigo-500',
         badgeBg: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
         channels: [
-          { chNo: 87, name: 'Warner TV', code: 'WTV', bg: 'from-blue-700 to-slate-900', tier: '998' },
-          { chNo: 88, name: 'Fashion TV', code: 'FTV', bg: 'from-slate-700 to-black', tier: '998' },
-          { chNo: 89, name: 'HITS NOW', code: 'NOW', bg: 'from-sky-500 to-blue-700', tier: '998' },
-          { chNo: 90, name: 'Zee Café', code: 'ZEE', bg: 'from-teal-500 to-emerald-700' },
-          { chNo: 91, name: 'Disney International', code: 'DSNY', bg: 'from-blue-600 to-indigo-800' },
-          { chNo: 92, name: 'Comedy Zone', code: 'CZ', bg: 'from-yellow-400 to-orange-500', darkText: true },
-          { chNo: 93, name: 'HITS', code: 'HITS', bg: 'from-amber-500 to-red-600' },
-          { chNo: 115, name: 'ROCK Entertainment HD', code: 'ROCK', bg: 'from-indigo-600 to-purple-900', tier: '1498' },
-          { chNo: 116, name: 'AXN HD', code: 'AXN', bg: 'from-red-600 to-slate-900', tier: '1498' }
+          { chNo: 87, name: 'Warner TV', code: 'WTV', tier: '998' },
+          { chNo: 88, name: 'Fashion TV', code: 'FTV', tier: '998' },
+          { chNo: 89, name: 'HITS NOW', code: 'NOW', tier: '998' },
+          { chNo: 90, name: 'Zee Café', code: 'ZEE' },
+          { chNo: 91, name: 'Disney International', code: 'DSNY' },
+          { chNo: 92, name: 'Comedy Zone', code: 'CZ' },
+          { chNo: 93, name: 'HITS', code: 'HITS' },
+          { chNo: 115, name: 'ROCK Entertainment HD', code: 'ROCK', tier: '1498' },
+          { chNo: 116, name: 'AXN HD', code: 'AXN', tier: '1498' }
         ]
       },
       {
@@ -1071,8 +1088,8 @@
         accent: 'from-purple-500 to-rose-500',
         badgeBg: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
         channels: [
-          { chNo: 94, name: 'HITS MOVIES', code: 'HMOV', bg: 'from-amber-600 to-rose-800', tier: '998' },
-          { chNo: 98, name: '&flix', code: '&FLX', bg: 'from-slate-700 to-zinc-900', tier: '998' }
+          { chNo: 94, name: 'HITS MOVIES', code: 'HMOV', tier: '998' },
+          { chNo: 98, name: '&flix', code: '&FLX', tier: '998' }
         ]
       },
       {
@@ -1082,17 +1099,17 @@
         accent: 'from-amber-500 to-pink-600',
         badgeBg: 'bg-pink-500/15 text-pink-300 border-pink-500/30',
         channels: [
-          { chNo: 100, name: 'Colors Cineplex', code: 'CCPX', bg: 'from-amber-500 to-rose-700', tier: '1498' },
-          { chNo: 101, name: 'SET Max', code: 'MAX', bg: 'from-amber-400 to-slate-900', tier: '998' },
-          { chNo: 102, name: 'Sony Set', code: 'SET', bg: 'from-amber-500 to-orange-800' },
-          { chNo: 103, name: 'Star Gold', code: 'SG', bg: 'from-amber-500 to-red-700' },
-          { chNo: 104, name: 'Colors', code: 'COL', bg: 'from-rose-500 to-amber-500' },
-          { chNo: 105, name: 'Star Plus', code: 'S+', bg: 'from-red-600 to-rose-700', tier: '998' },
-          { chNo: 106, name: 'B4U Movies', code: 'B4U', bg: 'from-indigo-600 to-purple-800' },
-          { chNo: 107, name: 'Zee Cinema', code: 'ZC', bg: 'from-teal-500 to-cyan-700', tier: '998' },
-          { chNo: 108, name: 'Star Gold Romance', code: 'SGR', bg: 'from-rose-500 to-pink-700' },
-          { chNo: 109, name: 'Star Bharat', code: 'SB', bg: 'from-blue-600 to-red-600' },
-          { chNo: 110, name: 'Colors / Sab', code: 'SAB', bg: 'from-yellow-500 to-orange-600', darkText: true }
+          { chNo: 100, name: 'Colors Cineplex', code: 'CCPX', tier: '1498' },
+          { chNo: 101, name: 'SET Max', code: 'MAX', tier: '998' },
+          { chNo: 102, name: 'Sony Set', code: 'SET' },
+          { chNo: 103, name: 'Star Gold', code: 'SG' },
+          { chNo: 104, name: 'Colors', code: 'COL' },
+          { chNo: 105, name: 'Star Plus', code: 'S+', tier: '998' },
+          { chNo: 106, name: 'B4U Movies', code: 'B4U' },
+          { chNo: 107, name: 'Zee Cinema', code: 'ZC', tier: '998' },
+          { chNo: 108, name: 'Star Gold Romance', code: 'SGR' },
+          { chNo: 109, name: 'Star Bharat', code: 'SB' },
+          { chNo: 110, name: 'Colors / Sab', code: 'SAB' }
         ]
       },
       {
@@ -1102,30 +1119,20 @@
         accent: 'from-orange-500 to-rose-600',
         badgeBg: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
         channels: [
-          { chNo: 111, name: 'Colors Tamil', code: 'CT', bg: 'from-fuchsia-600 to-pink-700', tier: '998' },
-          { chNo: 112, name: 'Star Vijay', code: 'VIJ', bg: 'from-orange-600 to-rose-700', tier: '998' },
-          { chNo: 113, name: 'Kalaignar TV', code: 'KTV', bg: 'from-red-600 to-yellow-600', tier: '998' },
-          { chNo: 114, name: 'Sirippoli TV', code: 'SRP', bg: 'from-red-600 to-orange-600' },
-          { chNo: 122, name: 'Zee Tamil', code: 'ZT', bg: 'from-orange-500 to-amber-600' },
-          { chNo: 123, name: 'Jaya TV', code: 'JAYA', bg: 'from-emerald-600 to-amber-600' },
-          { chNo: 124, name: 'Jaya Max', code: 'JMAX', bg: 'from-amber-500 to-red-600' }
+          { chNo: 111, name: 'Colors Tamil', code: 'CT', tier: '998' },
+          { chNo: 112, name: 'Star Vijay', code: 'VIJ', tier: '998' },
+          { chNo: 113, name: 'Kalaignar TV', code: 'KTV', tier: '998' },
+          { chNo: 114, name: 'Sirippoli TV', code: 'SRP' },
+          { chNo: 122, name: 'Zee Tamil', code: 'ZT' },
+          { chNo: 123, name: 'Jaya TV', code: 'JAYA' },
+          { chNo: 124, name: 'Jaya Max', code: 'JMAX' }
         ]
       }
     ];
 
     let activePackage = '998';
-    // null = collapsed by default until user clicks "All Channels" or a category
     let activeCategory = null;
     let searchQuery = '';
-    let customUploadedLogos = {};
-    let pendingUploadChannelName = null;
-
-    try {
-      const savedLogos = localStorage.getItem('cms_dialog_tv_custom_logos');
-      if (savedLogos) customUploadedLogos = JSON.parse(savedLogos);
-    } catch (e) {
-      customUploadedLogos = {};
-    }
 
     function escapeHtml(str) {
       return String(str)
@@ -1244,54 +1251,6 @@
       renderChannels();
     }
 
-    function getInsideBoxHtml(ch) {
-      const textColor = ch.darkText ? 'text-slate-950' : 'text-white';
-      return `
-        <div class="channel-fallback w-full h-full bg-gradient-to-br ${ch.bg} flex items-center justify-center ${textColor} px-1 text-center leading-none">
-          <span class="font-display font-extrabold text-sm tracking-tight">${escapeHtml(String(ch.chNo))}</span>
-        </div>
-      `;
-    }
-
-    function getChannelLogoHtml(ch) {
-      const logoUrl = customUploadedLogos[ch.name] || (dialogPrepaidLogoUrls[ch.name] || '').trim();
-      const insideBox = getInsideBoxHtml(ch);
-
-      if (!logoUrl) {
-        return insideBox;
-      }
-
-      return `
-        <img
-          src="${escapeHtml(logoUrl)}"
-          alt="${escapeHtml(ch.name)} logo"
-          class="channel-logo-img w-full h-full object-contain bg-white p-0.5 rounded-lg"
-        />
-        ${insideBox.replace('class="channel-fallback ', 'class="channel-fallback hidden ')}
-      `;
-    }
-
-    function triggerChannelLogoUpload(channelName) {
-      pendingUploadChannelName = channelName;
-      const input = document.getElementById('logoUploadInput');
-      input.value = '';
-      input.click();
-    }
-
-    function handleLogoFileSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file || !pendingUploadChannelName) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        customUploadedLogos[pendingUploadChannelName] = e.target.result;
-        try {
-          localStorage.setItem('cms_dialog_tv_custom_logos', JSON.stringify(customUploadedLogos));
-        } catch (err) {}
-        renderChannels();
-      };
-      reader.readAsDataURL(file);
-    }
-
     function renderChannels() {
       if (activePackage === 'compare') return;
       const container = document.getElementById('channelsContainer');
@@ -1300,7 +1259,6 @@
       const visibleCountWrap = document.getElementById('visibleCountWrap');
       const query = searchQuery.trim().toLowerCase();
 
-      // Keep collapsed until user clicks All Channels / a category or searches
       if (!activeCategory && query === '') {
         container.classList.add('hidden');
         emptyState.classList.add('hidden');
@@ -1328,33 +1286,33 @@
 
         const cardsHtml = filteredChannels.map(ch => `
           <div
-            onclick="triggerChannelLogoUpload('${ch.name.replace(/'/g, "\'")}')"
-            title="Ch. ${ch.chNo} (${escapeHtml(ch.code)}) — Click to upload custom logo for ${escapeHtml(ch.name)}"
-            class="channel-card group cursor-pointer flex items-center gap-2.5 bg-slate-900/95 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 rounded-xl p-2 transition-all duration-200 shadow-sm"
+            title="Ch. ${ch.chNo} – ${escapeHtml(ch.name)} (${escapeHtml(ch.code)})"
+            class="channel-card group flex items-center bg-slate-900/95 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 transition-all duration-200 shadow-sm"
           >
-            <div class="channel-badge tv-logo-frame relative w-14 h-10 rounded-lg shrink-0 border border-white/15 overflow-hidden">
-              ${getChannelLogoHtml(ch)}
+            <div class="min-w-0 flex-1 leading-tight">
+              <span class="channel-title-text block text-xs sm:text-[13px] font-bold text-slate-100 group-hover:text-amber-300 transition-colors break-words">
+                <span class="text-amber-400 font-extrabold">${ch.chNo}</span>
+                <span class="text-slate-500 mx-0.5">•</span>
+                <span>${escapeHtml(ch.name)}</span>
+              </span>
             </div>
-            <span class="channel-name text-xs sm:text-[13px] font-semibold text-slate-100 group-hover:text-amber-300 transition-colors truncate">
-              ${escapeHtml(ch.name)}
-            </span>
           </div>
         `).join('');
 
         sectionsHtml += `
-          <div class="category-section rounded-2xl bg-slate-900/45 border border-slate-800/80 p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-800/80">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br ${cat.accent} flex items-center justify-center text-white shadow">
+          <div class="category-section rounded-2xl bg-slate-900/45 border border-slate-800/80 p-3 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br ${cat.accent} flex items-center justify-center text-white shadow shrink-0">
                   <i class="fa-solid ${cat.icon} text-xs"></i>
                 </div>
-                <h3 class="font-display text-base sm:text-lg font-extrabold text-white tracking-tight">${escapeHtml(cat.name)}</h3>
+                <h3 class="font-display text-sm sm:text-lg font-extrabold text-white tracking-tight">${escapeHtml(cat.name)}</h3>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${cat.badgeBg}">
-                ${filteredChannels.length} ${filteredChannels.length === 1 ? 'Channel' : 'Channels'}
+              <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold border ${cat.badgeBg} shrink-0">
+                ${filteredChannels.length} ${filteredChannels.length === 1 ? 'Ch' : 'Chs'}
               </span>
             </div>
-            <div class="category-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+            <div class="category-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2.5">
               ${cardsHtml}
             </div>
           </div>
@@ -1369,15 +1327,6 @@
         container.classList.remove('hidden');
         emptyState.classList.add('hidden');
         container.innerHTML = sectionsHtml;
-
-        container.querySelectorAll('img.channel-logo-img').forEach(img => {
-          img.addEventListener('error', () => {
-            const frame = img.closest('.channel-badge');
-            img.classList.add('hidden');
-            const fallback = frame ? frame.querySelector('.channel-fallback') : null;
-            if (fallback) fallback.classList.remove('hidden');
-          });
-        });
       }
     }
 
