@@ -82,10 +82,6 @@
       pointer-events: none;
     }
 
-    .tv-logo-frame {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px rgba(0, 0, 0, 0.45);
-    }
-
     .brand-header-logo-wrap {
       width: 76px;
       height: 76px;
@@ -106,6 +102,22 @@
       .brand-header-logo-wrap {
         width: 88px;
         height: 88px;
+      }
+    }
+
+    /* Compact 2-column channel cards on mobile with Ch. No + Name together */
+    .channel-card {
+      min-width: 0;
+    }
+    @media (max-width: 639px) {
+      .channel-card {
+        padding: 0.42rem 0.5rem !important;
+        gap: 0.35rem !important;
+        border-radius: 0.65rem !important;
+      }
+      .channel-title-text {
+        font-size: 0.68rem !important;
+        line-height: 1.15 !important;
       }
     }
 
@@ -512,7 +524,7 @@
       </section>
 
       <!-- 4. INTERACTIVE SEARCH & CATEGORY FILTER PILLS -->
-      <section id="filterBarSection" class="interactive-controls bg-slate-900/70 border-b border-slate-800 px-4 py-4 sm:px-8">
+      <section id="filterBarSection" class="interactive-controls bg-slate-900/70 border-b border-slate-800 px-3 py-4 sm:px-8">
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-3.5">
           <div class="relative flex-1 max-w-md">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -549,7 +561,7 @@
         <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </section>
 
-      <!-- 5. CHANNEL GRID SHOWCASE (Collapsed by default until user clicks All Channels / a category / searches) -->
+      <!-- 5. CHANNEL GRID SHOWCASE -->
       <section id="channelsPromptState" class="p-6 sm:p-10 text-center">
         <div class="max-w-md mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/90 p-6">
           <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center mx-auto mb-3">
@@ -570,7 +582,7 @@
         </div>
       </section>
 
-      <section id="channelsContainer" class="hidden p-4 sm:p-8 space-y-6"></section>
+      <section id="channelsContainer" class="hidden p-2.5 sm:p-8 space-y-4 sm:space-y-6"></section>
 
       <!-- 6. ALL 3 PACKAGES COMPARISON VIEW -->
       <section id="comparisonContainer" class="hidden p-4 sm:p-8">
@@ -886,7 +898,6 @@
       }
     }
 
-    // Add Google Drive links ('https://lh3.googleusercontent.com/d/FILE_ID') or local paths ('logos/name.png') here.
     const dialogPrepaidLogoUrls = {};
 
     const packageMeta = {
@@ -1114,7 +1125,6 @@
     ];
 
     let activePackage = '998';
-    // null = collapsed by default until user clicks "All Channels" or a category
     let activeCategory = null;
     let searchQuery = '';
     let customUploadedLogos = {};
@@ -1244,33 +1254,6 @@
       renderChannels();
     }
 
-    function getInsideBoxHtml(ch) {
-      const textColor = ch.darkText ? 'text-slate-950' : 'text-white';
-      return `
-        <div class="channel-fallback w-full h-full bg-gradient-to-br ${ch.bg} flex items-center justify-center ${textColor} px-1 text-center leading-none">
-          <span class="font-display font-extrabold text-sm tracking-tight">${escapeHtml(String(ch.chNo))}</span>
-        </div>
-      `;
-    }
-
-    function getChannelLogoHtml(ch) {
-      const logoUrl = customUploadedLogos[ch.name] || (dialogPrepaidLogoUrls[ch.name] || '').trim();
-      const insideBox = getInsideBoxHtml(ch);
-
-      if (!logoUrl) {
-        return insideBox;
-      }
-
-      return `
-        <img
-          src="${escapeHtml(logoUrl)}"
-          alt="${escapeHtml(ch.name)} logo"
-          class="channel-logo-img w-full h-full object-contain bg-white p-0.5 rounded-lg"
-        />
-        ${insideBox.replace('class="channel-fallback ', 'class="channel-fallback hidden ')}
-      `;
-    }
-
     function triggerChannelLogoUpload(channelName) {
       pendingUploadChannelName = channelName;
       const input = document.getElementById('logoUploadInput');
@@ -1300,7 +1283,6 @@
       const visibleCountWrap = document.getElementById('visibleCountWrap');
       const query = searchQuery.trim().toLowerCase();
 
-      // Keep collapsed until user clicks All Channels / a category or searches
       if (!activeCategory && query === '') {
         container.classList.add('hidden');
         emptyState.classList.add('hidden');
@@ -1326,35 +1308,42 @@
         if (filteredChannels.length === 0) return;
         totalVisible += filteredChannels.length;
 
-        const cardsHtml = filteredChannels.map(ch => `
-          <div
-            onclick="triggerChannelLogoUpload('${ch.name.replace(/'/g, "\'")}')"
-            title="Ch. ${ch.chNo} (${escapeHtml(ch.code)}) — Click to upload custom logo for ${escapeHtml(ch.name)}"
-            class="channel-card group cursor-pointer flex items-center gap-2.5 bg-slate-900/95 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 rounded-xl p-2 transition-all duration-200 shadow-sm"
-          >
-            <div class="channel-badge tv-logo-frame relative w-14 h-10 rounded-lg shrink-0 border border-white/15 overflow-hidden">
-              ${getChannelLogoHtml(ch)}
-            </div>
-            <span class="channel-name text-xs sm:text-[13px] font-semibold text-slate-100 group-hover:text-amber-300 transition-colors truncate">
-              ${escapeHtml(ch.name)}
-            </span>
-          </div>
-        `).join('');
+        const cardsHtml = filteredChannels.map(ch => {
+          const logoUrl = customUploadedLogos[ch.name] || (dialogPrepaidLogoUrls[ch.name] || '').trim();
+          const logoThumbHtml = logoUrl
+            ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(ch.name)} logo" class="channel-logo-img w-5 h-5 sm:w-6 sm:h-6 object-contain bg-white p-0.5 rounded shrink-0" />`
+            : '';
 
-        sectionsHtml += `
-          <div class="category-section rounded-2xl bg-slate-900/45 border border-slate-800/80 p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-800/80">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br ${cat.accent} flex items-center justify-center text-white shadow">
-                  <i class="fa-solid ${cat.icon} text-xs"></i>
-                </div>
-                <h3 class="font-display text-base sm:text-lg font-extrabold text-white tracking-tight">${escapeHtml(cat.name)}</h3>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${cat.badgeBg}">
-                ${filteredChannels.length} ${filteredChannels.length === 1 ? 'Channel' : 'Channels'}
+          return `
+            <div
+              onclick="triggerChannelLogoUpload('${ch.name.replace(/'/g, "\'")}')"
+              title="Ch. ${ch.chNo} – ${escapeHtml(ch.name)} (${escapeHtml(ch.code)}) — Click to upload custom logo"
+              class="channel-card group cursor-pointer flex items-center gap-1.5 sm:gap-2 bg-slate-900/95 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 transition-all duration-200 shadow-sm"
+            >
+              ${logoThumbHtml}
+              <span class="channel-title-text block text-xs sm:text-[13px] font-bold text-slate-100 group-hover:text-amber-300 transition-colors break-words leading-tight">
+                <span class="text-amber-400 font-extrabold">${ch.chNo}</span>
+                <span class="text-slate-500 mx-0.5">•</span>
+                <span>${escapeHtml(ch.name)}</span>
               </span>
             </div>
-            <div class="category-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+          `;
+        }).join('');
+
+        sectionsHtml += `
+          <div class="category-section rounded-2xl bg-slate-900/45 border border-slate-800/80 p-3 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br ${cat.accent} flex items-center justify-center text-white shadow shrink-0">
+                  <i class="fa-solid ${cat.icon} text-xs"></i>
+                </div>
+                <h3 class="font-display text-sm sm:text-lg font-extrabold text-white tracking-tight">${escapeHtml(cat.name)}</h3>
+              </div>
+              <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold border ${cat.badgeBg} shrink-0">
+                ${filteredChannels.length} ${filteredChannels.length === 1 ? 'Ch' : 'Chs'}
+              </span>
+            </div>
+            <div class="category-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2.5">
               ${cardsHtml}
             </div>
           </div>
@@ -1372,10 +1361,7 @@
 
         container.querySelectorAll('img.channel-logo-img').forEach(img => {
           img.addEventListener('error', () => {
-            const frame = img.closest('.channel-badge');
             img.classList.add('hidden');
-            const fallback = frame ? frame.querySelector('.channel-fallback') : null;
-            if (fallback) fallback.classList.remove('hidden');
           });
         });
       }
